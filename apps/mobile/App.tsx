@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Platform,
   SafeAreaView,
   StatusBar as RNStatusBar,
@@ -14,6 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "./src/lib/supabase";
 import {
   getLocalTrips,
+  getReference,
   refreshReference,
   startAutoSync,
   syncPending,
@@ -106,6 +108,46 @@ export default function App() {
     return startAutoSync(activeProfile.id, activeProfile.code);
   }, [activeProfile?.id, activeProfile?.code]);
 
+  // Botón "atrás" del teléfono: con un viaje abierto no deja salir de la app;
+  // en las demás pantallas regresa a la anterior en vez de cerrar la app.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      switch (screen.name) {
+        case "ticket":
+          return true; // viaje abierto: hay que finalizarlo para salir
+        case "detail":
+          setScreen(
+            screen.backTo === "ticket"
+              ? { name: "ticket", trip: screen.trip, route: screen.route }
+              : { name: "home" },
+          );
+          return true;
+        case "start":
+          setScreen({ name: "home" });
+          return true;
+        default:
+          return false;
+      }
+    });
+    return () => sub.remove();
+  }, [screen]);
+
+  // Si la app se cierra o se reinicia con un viaje abierto, vuelve directo a ese viaje
+  const resumedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!activeProfile || resumedFor.current === activeProfile.id) return;
+    resumedFor.current = activeProfile.id;
+    (async () => {
+      const open = (await getLocalTrips(activeProfile.id)).find(
+        (lt) => lt.trip.status === "in_progress",
+      );
+      if (!open) return;
+      const ref = (await getReference()) ?? (await refreshReference());
+      const route = ref?.routes.find((r) => r.id === open.trip.route_id);
+      if (route) setScreen({ name: "ticket", trip: open.trip, route });
+    })();
+  }, [activeProfile?.id]);
+
   async function handleLogout() {
     if (activeProfile) {
       void syncPending(activeProfile.id);
@@ -120,6 +162,7 @@ export default function App() {
       }
     }
     await AsyncStorage.removeItem(PROFILE_KEY).catch(() => {});
+    resumedFor.current = null;
     setOfflineProfile(null);
     setProfile(null);
     await supabase.auth.signOut();

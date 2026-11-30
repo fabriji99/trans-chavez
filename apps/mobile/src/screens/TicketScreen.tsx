@@ -192,6 +192,11 @@ export function TicketScreen({
     onBack();
   }
 
+  // Un viaje finalizado no se puede volver a abrir para cobrar
+  useEffect(() => {
+    if (trip.status !== "in_progress") onBack();
+  }, [trip.status, onBack]);
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -207,9 +212,6 @@ export function TicketScreen({
   return (
     <View style={{ flex: 1 }}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <Pressable onPress={onBack} style={styles.backButton}>
-        <Text style={styles.backText}>‹ Viajes</Text>
-      </Pressable>
       <Text style={styles.title}>
         {directionLabel(route, direction)}
       </Text>
