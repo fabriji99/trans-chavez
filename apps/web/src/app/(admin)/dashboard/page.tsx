@@ -3,6 +3,7 @@ import { StatTile } from "@/components/StatTile";
 import { RevenueBarChart } from "@/components/RevenueBarChart";
 import { RevenueRangeChart, type DailyRevenue } from "@/components/RevenueRangeChart";
 import Link from "next/link";
+import { PrintButton } from "@/components/PrintButton";
 import { hondurasDay, isTripOverdue } from "@trans-chavez/shared";
 import type { Profile, Route } from "@trans-chavez/shared";
 
@@ -186,12 +187,22 @@ export default async function DashboardPage() {
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900">Panel de control</h1>
           <p className="text-sm capitalize text-slate-500">{todayLabel}</p>
         </div>
-        <Link
-          href="/cobradores"
-          className="rounded-2xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
-        >
-          + Nuevo cobrador
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <a
+            href={`/api/dashboard-excel?mes=${monthKey}`}
+            download
+            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-xs hover:bg-slate-100"
+          >
+            Excel
+          </a>
+          <PrintButton label="PDF" />
+          <Link
+            href="/cobradores"
+            className="rounded-2xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
+          >
+            + Nuevo cobrador
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">

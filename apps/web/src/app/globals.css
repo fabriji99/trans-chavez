@@ -61,6 +61,13 @@ body {
 }
 .animate-slide-up { animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 
+/* Exportar el dashboard a PDF: se imprime la página completa en vez del boleto */
+@media print {
+  body.printing-report * { visibility: visible; }
+  body.printing-report { background: #fff; }
+  @page { margin: 12mm; }
+}
+
 /* Imprimir solo el boleto (papel de 58 mm) */
 @media print {
   body * { visibility: hidden; }

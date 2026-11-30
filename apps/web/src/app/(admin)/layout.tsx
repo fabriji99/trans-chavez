@@ -25,8 +25,8 @@ export default async function AdminLayout({
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminSidebar items={NAV_ITEMS} name={profile.full_name} signOutAction={signOut} />
-      <div className="lg:pl-56">
-      <header className="sticky top-0 z-10 border-b lg:hidden border-slate-200 bg-white/90 backdrop-blur-md">
+      <div className="lg:pl-56 print:pl-0">
+      <header className="sticky top-0 z-10 border-b lg:hidden print:hidden border-slate-200 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <BrandMark />

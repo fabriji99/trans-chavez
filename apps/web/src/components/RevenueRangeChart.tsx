@@ -88,7 +88,7 @@ export function RevenueRangeChart({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Rango de la gráfica">
+        <div className="flex gap-1 rounded-2xl bg-slate-100 p-1 print:hidden" role="tablist" aria-label="Rango de la gráfica">
           {RANGES.map((r) => (
             <button
               key={r.key}

@@ -27,7 +27,7 @@ export function AdminSidebar({
 }) {
   const pathname = usePathname();
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col bg-slate-900 p-4 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col bg-slate-900 p-4 lg:flex print:hidden">
       <div className="flex items-center gap-2.5 px-1 py-2">
         <BrandMark />
         <span className="font-display text-sm font-bold tracking-tight text-white">Trans. Chávez</span>
