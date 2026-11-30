@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { ensureLocationPermission, getTicketLocation } from "../lib/location";
 import {
   addLocalTicket,
   finishLocalTrip,
@@ -56,6 +57,11 @@ export function TicketScreen({
   const [senior, setSenior] = useState(false);
   const [saving, setSaving] = useState(false);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+
+  // Pide el permiso de ubicación al abrir la pantalla, para que el primer boleto no se retrase
+  useEffect(() => {
+    void ensureLocationPermission();
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -121,6 +127,7 @@ export function TicketScreen({
     if (!fare || !unitPrice || !boardingId || !alightingId) return;
     setSaving(true);
     try {
+      const where = await getTicketLocation();
       const input = newTicketSchema.parse({
         trip_id: trip.id,
         boarding_stop_id: boardingId,
@@ -130,6 +137,9 @@ export function TicketScreen({
         payment_method: "cash",
         created_by: profile.id,
         discount_percent: senior ? SENIOR_DISCOUNT_PERCENT : 0,
+        lat: where?.lat ?? null,
+        lng: where?.lng ?? null,
+        location_accuracy: where?.accuracy ?? null,
       });
       const ticket = await addLocalTicket(profile.id, profile.code, trip, input);
 

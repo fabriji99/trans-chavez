@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { TicketsMap, type MapPoint } from "@/components/TicketsMap";
 import {
   directionLabel,
   hondurasDay,
@@ -46,7 +47,18 @@ export default async function ViajeDetallePage({
 
   const tickets = (ticketsRes.data as Ticket[]) ?? [];
   const route = routeRes.data as Route;
+  const tz = "America/Tegucigalpa";
+  const located = tickets
+    .filter((t) => t.lat != null && t.lng != null)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
   const stopById = new Map(((stopsRes.data as Stop[]) ?? []).map((s) => [s.id, s]));
+  const mapPoints: MapPoint[] = located.map((t, idx) => ({
+    n: idx + 1,
+    lat: t.lat as number,
+    lng: t.lng as number,
+    title: t.ticket_number ?? `Boleto ${idx + 1}`,
+    detail: `${new Date(t.created_at).toLocaleTimeString("es-HN", { timeZone: tz, hour: "2-digit", minute: "2-digit" })} · ${stopById.get(t.boarding_stop_id)?.name ?? "—"} → ${stopById.get(t.alighting_stop_id)?.name ?? "—"} · ${t.passenger_count} pas.`,
+  }));
   const bus = busRes.data as Bus | null;
   const cobrador = cobradorRes.data as Profile | null;
   const driver = driverRes.data as Driver | null;
@@ -127,6 +139,22 @@ export default async function ViajeDetallePage({
           </div>
         ))}
       </div>
+
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-xs p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-base font-extrabold text-slate-900">Mapa de cobros</h2>
+          <p className="text-xs text-slate-500">
+            {mapPoints.length} de {tickets.length} boletos con ubicación · el número indica el orden de cobro
+          </p>
+        </div>
+        {mapPoints.length > 0 ? (
+          <TicketsMap points={mapPoints} />
+        ) : (
+          <p className="rounded-xl bg-slate-50 px-3 py-6 text-center text-sm text-slate-500">
+            Este viaje no tiene boletos con ubicación (la app los registra con GPS al cobrar).
+          </p>
+        )}
+      </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white shadow-xs p-4 sm:p-5">
         <div className="overflow-x-auto">

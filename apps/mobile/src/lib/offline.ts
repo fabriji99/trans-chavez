@@ -329,6 +329,9 @@ export async function syncPending(uid: string): Promise<void> {
           created_at: t.created_at,
           ticket_number: t.ticket_number,
           discount_percent: t.discount_percent ?? 0,
+          lat: t.lat ?? null,
+          lng: t.lng ?? null,
+          location_accuracy: t.location_accuracy ?? null,
         })),
       });
       if (error) {
