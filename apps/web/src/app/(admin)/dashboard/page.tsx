@@ -3,7 +3,7 @@ import { StatTile } from "@/components/StatTile";
 import { RevenueBarChart } from "@/components/RevenueBarChart";
 import { RevenueRangeChart, type DailyRevenue } from "@/components/RevenueRangeChart";
 import Link from "next/link";
-import { PrintButton } from "@/components/PrintButton";
+import { ExportPanel } from "@/components/ExportPanel";
 import { hondurasDay, isTripOverdue } from "@trans-chavez/shared";
 import type { Profile, Route } from "@trans-chavez/shared";
 
@@ -188,14 +188,11 @@ export default async function DashboardPage() {
           <p className="text-sm capitalize text-slate-500">{todayLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <a
-            href={`/api/dashboard-excel?mes=${monthKey}`}
-            download
-            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow-xs hover:bg-slate-100"
-          >
-            Excel
-          </a>
-          <PrintButton label="PDF" />
+          <ExportPanel
+            today={today}
+            cobradores={((cobradoresRes.data as Profile[]) ?? []).map((c) => ({ id: c.id, name: c.full_name }))}
+            rutas={((routesRes.data as Route[]) ?? []).map((r) => ({ id: r.id, name: r.name }))}
+          />
           <Link
             href="/cobradores"
             className="rounded-2xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
