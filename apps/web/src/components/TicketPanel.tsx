@@ -125,8 +125,9 @@ export function TicketPanel({
           <button
             type="button"
             onClick={() => setPassengers((n) => Math.min(99, n + 1))}
+            disabled={senior}
             aria-label="Agregar pasajero"
-            className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 font-display text-xl font-bold text-white active:scale-95"
+            className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 font-display text-xl font-bold text-white active:scale-95 disabled:bg-slate-300"
           >
             +
           </button>
@@ -137,7 +138,11 @@ export function TicketPanel({
         type="button"
         role="switch"
         aria-checked={senior}
-        onClick={() => setSenior((v) => !v)}
+        onClick={() => {
+          // El descuento es de una sola persona: el boleto pasa a 1 pasajero
+          if (!senior) setPassengers(1);
+          setSenior((v) => !v);
+        }}
         className={`${card} mt-3 flex w-full items-center justify-between gap-3 text-left transition active:scale-[0.99] ${
           senior ? "border-blue-600 bg-blue-50" : ""
         }`}
@@ -147,7 +152,7 @@ export function TicketPanel({
             Tercera edad · {SENIOR_DISCOUNT_PERCENT}% de descuento
           </span>
           <span className="block text-xs text-slate-500">
-            Aplica a todos los pasajeros de este boleto. Para un grupo mixto, cobra primero a los demás y luego a los de tercera edad.
+            Un boleto por persona: el descuento aplica a un solo pasajero. Los demás pasajeros se cobran en boletos aparte.
           </span>
         </span>
         <span

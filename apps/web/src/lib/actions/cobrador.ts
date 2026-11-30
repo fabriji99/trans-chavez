@@ -158,7 +158,10 @@ export async function createTicket(input: {
       input.boardingId,
       input.alightingId,
     );
-    // Descuento de tercera edad: el porcentaje lo fija el servidor, no el teléfono
+    // Descuento de tercera edad: un solo pasajero por boleto; el porcentaje lo fija el servidor
+    if (input.seniorDiscount && passengers !== 1) {
+      return { error: "El descuento de tercera edad es de un solo pasajero por boleto." };
+    }
     const discountPercent = input.seniorDiscount ? SENIOR_DISCOUNT_PERCENT : 0;
     const unitPrice = discountPercent ? applyDiscount(fare, discountPercent) : fare;
     const total = calculateTicketTotal(unitPrice, passengers);

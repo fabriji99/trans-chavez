@@ -264,6 +264,7 @@ export function TicketScreen({
         <Pressable
           style={styles.stepperButton}
           onPress={() => setPassengerCount((n) => n + 1)}
+          disabled={senior}
         >
           <Text style={styles.stepperButtonText}>+</Text>
         </Pressable>
@@ -271,7 +272,11 @@ export function TicketScreen({
 
       <Pressable
         style={[styles.seniorToggle, senior && styles.seniorToggleOn]}
-        onPress={() => setSenior((v) => !v)}
+        onPress={() => {
+          // El descuento es de una sola persona: el boleto pasa a 1 pasajero
+          if (!senior) setPassengerCount(1);
+          setSenior((v) => !v);
+        }}
         accessibilityRole="switch"
         accessibilityState={{ checked: senior }}
       >
@@ -280,7 +285,7 @@ export function TicketScreen({
             Tercera edad · {SENIOR_DISCOUNT_PERCENT}% de descuento
           </Text>
           <Text style={styles.seniorHint}>
-            Aplica a todos los pasajeros de este boleto. En un grupo mixto, cobra primero a los demás y luego a los de tercera edad.
+            Un boleto por persona: el descuento aplica a un solo pasajero. Los demás pasajeros se cobran en boletos aparte.
           </Text>
         </View>
         <View style={[styles.seniorTrack, senior && styles.seniorTrackOn]}>

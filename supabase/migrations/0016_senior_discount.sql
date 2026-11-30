@@ -1,9 +1,15 @@
 -- Descuento de tercera edad: el boleto guarda el porcentaje aplicado (0 = sin descuento).
 -- fare_amount sigue siendo el precio por pasajero realmente cobrado, así que todos los
 -- totales y reportes existentes siguen siendo correctos.
+-- El descuento es de una sola persona: un boleto con descuento tiene exactamente 1 pasajero.
 alter table tickets
   add column discount_percent numeric(5,2) not null default 0
   check (discount_percent >= 0 and discount_percent <= 100);
+
+alter table tickets drop constraint if exists tickets_discount_single_passenger;
+alter table tickets
+  add constraint tickets_discount_single_passenger
+  check (discount_percent = 0 or passenger_count = 1);
 
 create or replace function sync_trip(p_trip jsonb, p_tickets jsonb default '[]'::jsonb)
 returns void
