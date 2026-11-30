@@ -30,8 +30,14 @@ export function TicketPanel({
   stops: Stop[];
   stopPrices: StopPrice[];
 }) {
-  const [boardingId, setBoardingId] = useState<string | null>(null);
-  const [alightingId, setAlightingId] = useState<string | null>(null);
+  // Por defecto se cobra el recorrido completo (primera parada → última del sentido),
+  // que es lo que hace la mayoría; el cobrador cambia la subida o la bajada si no es así.
+  const fullRoute = useMemo(() => {
+    const o = orderStopsForDirection(stops, direction);
+    return { first: o[0]?.id ?? null, last: o.length > 1 ? o[o.length - 1].id : null };
+  }, [stops, direction]);
+  const [boardingId, setBoardingId] = useState<string | null>(fullRoute.first);
+  const [alightingId, setAlightingId] = useState<string | null>(fullRoute.last);
   const [passengers, setPassengers] = useState(1);
   const [senior, setSenior] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,8 +71,8 @@ export function TicketPanel({
         return;
       }
       setReceipt(result.receipt);
-      setBoardingId(null);
-      setAlightingId(null);
+      setBoardingId(fullRoute.first);
+      setAlightingId(fullRoute.last);
       setPassengers(1);
       setSenior(false);
     });
@@ -84,7 +90,7 @@ export function TicketPanel({
               active={boardingId === stop.id}
               onClick={() => {
                 setBoardingId(stop.id);
-                setAlightingId(null);
+                setAlightingId(fullRoute.last);
               }}
             />
           ))}

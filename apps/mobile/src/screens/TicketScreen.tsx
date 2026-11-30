@@ -76,6 +76,20 @@ export function TicketScreen({
     [stops, direction],
   );
 
+  // Por defecto se cobra el recorrido completo (primera parada → última del sentido),
+  // que es lo que hace la mayoría; el cobrador cambia la subida o la bajada si no es así.
+  const firstStopId = orderedStops[0]?.id ?? null;
+  const lastStopId = orderedStops.length > 1 ? orderedStops[orderedStops.length - 1].id : null;
+  const resetToFullRoute = () => {
+    setBoardingId(firstStopId);
+    setAlightingId(lastStopId);
+  };
+  useEffect(() => {
+    if (boardingId === null && alightingId === null) resetToFullRoute();
+    // Solo al cargar las paradas
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstStopId, lastStopId]);
+
   // Solo se puede bajar en paradas posteriores a la de subida, con su precio
   const alightingOptions = useMemo(() => {
     if (!boardingId) return [];
@@ -133,8 +147,7 @@ export function TicketScreen({
         discountPercent: senior ? SENIOR_DISCOUNT_PERCENT : undefined,
         regularPrice: senior ? fare : undefined,
       });
-      setBoardingId(null);
-      setAlightingId(null);
+      resetToFullRoute();
       setPassengerCount(1);
       setSenior(false);
     } catch (err) {
@@ -207,7 +220,7 @@ export function TicketScreen({
             style={[styles.chip, boardingId === stop.id && styles.chipActive]}
             onPress={() => {
               setBoardingId(stop.id);
-              setAlightingId(null);
+              setAlightingId(lastStopId);
             }}
           >
             <Text
