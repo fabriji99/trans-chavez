@@ -16,6 +16,10 @@ export interface ReceiptData {
   unitPrice: number;
   total: number;
   collectorCode: string | null;
+  /** Descuento aplicado (ej. 25 = tercera edad); unitPrice ya lo incluye. */
+  discountPercent?: number;
+  /** Precio normal sin descuento (solo cuando hay descuento). */
+  regularPrice?: number;
 }
 
 export const RECEIPT_COLUMNS = 32;
@@ -66,6 +70,15 @@ function wrap(text: string, cols: number): string[] {
   return out;
 }
 
+/** Líneas del descuento (vacío si el boleto no lo tiene). */
+function discountLines(d: ReceiptData, cols: number): string[] {
+  if (!d.discountPercent || d.regularPrice === undefined) return [];
+  return [
+    leftRight("Tarifa normal", money(d.regularPrice), cols),
+    leftRight(`Desc. 3a edad ${d.discountPercent}%`, `-${money(d.regularPrice - d.unitPrice)}`, cols),
+  ];
+}
+
 /** Líneas del ticket, tal como se ven impresas (para la vista previa). */
 export function buildReceiptLines(d: ReceiptData, cols = RECEIPT_COLUMNS): string[] {
   const sep = "-".repeat(cols);
@@ -81,6 +94,7 @@ export function buildReceiptLines(d: ReceiptData, cols = RECEIPT_COLUMNS): strin
     ...wrap(`Baja: ${d.alighting}`, cols),
     sep,
     leftRight("Pasajeros", String(d.passengers), cols),
+    ...discountLines(d, cols),
     leftRight("Precio c/u", money(d.unitPrice), cols),
     leftRight("TOTAL", money(d.total), cols),
     sep,
@@ -142,6 +156,7 @@ export function buildReceiptEscPos(d: ReceiptData, cols = RECEIPT_COLUMNS): Uint
   for (const l of wrap(`Baja: ${d.alighting}`, cols)) text(l);
   text(sep);
   text(leftRight("Pasajeros", String(d.passengers), cols));
+  for (const l of discountLines(d, cols)) text(l);
   text(leftRight("Precio c/u", money(d.unitPrice), cols));
 
   out.push(ESC, 0x45, 1);

@@ -17,6 +17,8 @@ import { ReceiptView } from "../components/ReceiptView";
 import { confirmAction, notify } from "../lib/dialogs";
 import { formatCurrency } from "../lib/format";
 import {
+  applyDiscount,
+  SENIOR_DISCOUNT_PERCENT,
   calculateSegmentPrice,
   calculateTicketTotal,
   newTicketSchema,
@@ -51,6 +53,7 @@ export function TicketScreen({
   const [boardingId, setBoardingId] = useState<string | null>(null);
   const [alightingId, setAlightingId] = useState<string | null>(null);
   const [passengerCount, setPassengerCount] = useState(1);
+  const [senior, setSenior] = useState(false);
   const [saving, setSaving] = useState(false);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
@@ -97,10 +100,11 @@ export function TicketScreen({
     [alightingOptions, alightingId],
   );
 
-  const total = fare ? calculateTicketTotal(fare, passengerCount) : null;
+  const unitPrice = fare ? (senior ? applyDiscount(fare, SENIOR_DISCOUNT_PERCENT) : fare) : null;
+  const total = unitPrice ? calculateTicketTotal(unitPrice, passengerCount) : null;
 
   async function handleConfirm() {
-    if (!fare || !boardingId || !alightingId) return;
+    if (!fare || !unitPrice || !boardingId || !alightingId) return;
     setSaving(true);
     try {
       const input = newTicketSchema.parse({
@@ -108,9 +112,10 @@ export function TicketScreen({
         boarding_stop_id: boardingId,
         alighting_stop_id: alightingId,
         passenger_count: passengerCount,
-        fare_amount: fare,
+        fare_amount: unitPrice,
         payment_method: "cash",
         created_by: profile.id,
+        discount_percent: senior ? SENIOR_DISCOUNT_PERCENT : 0,
       });
       const ticket = await addLocalTicket(profile.id, profile.code, trip, input);
 
@@ -122,13 +127,16 @@ export function TicketScreen({
         boarding: orderedStops.find((s) => s.id === boardingId)?.name ?? "",
         alighting: orderedStops.find((s) => s.id === alightingId)?.name ?? "",
         passengers: passengerCount,
-        unitPrice: fare,
+        unitPrice,
         total: total ?? 0,
         collectorCode: profile.code,
+        discountPercent: senior ? SENIOR_DISCOUNT_PERCENT : undefined,
+        regularPrice: senior ? fare : undefined,
       });
       setBoardingId(null);
       setAlightingId(null);
       setPassengerCount(1);
+      setSenior(false);
     } catch (err) {
       const message =
         err instanceof FareLookupError || err instanceof Error
@@ -261,6 +269,25 @@ export function TicketScreen({
         </Pressable>
       </View>
 
+      <Pressable
+        style={[styles.seniorToggle, senior && styles.seniorToggleOn]}
+        onPress={() => setSenior((v) => !v)}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: senior }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.seniorTitle, senior && { color: "#0b6f65" }]}>
+            Tercera edad · {SENIOR_DISCOUNT_PERCENT}% de descuento
+          </Text>
+          <Text style={styles.seniorHint}>
+            Aplica a todos los pasajeros de este boleto. En un grupo mixto, cobra primero a los demás y luego a los de tercera edad.
+          </Text>
+        </View>
+        <View style={[styles.seniorTrack, senior && styles.seniorTrackOn]}>
+          <View style={[styles.seniorThumb, senior && styles.seniorThumbOn]} />
+        </View>
+      </Pressable>
+
       <View style={styles.footerActions}>
         <Pressable style={styles.secondaryButton} onPress={onViewTickets}>
           <Text style={styles.secondaryButtonText}>Ver boletos del viaje</Text>
@@ -388,6 +415,24 @@ const styles = StyleSheet.create({
   },
   stepperButtonText: { fontSize: 20, color: "#0e2a47" },
   stepperValue: { fontSize: 18, fontWeight: "600", color: "#0e2a47", minWidth: 24, textAlign: "center" },
+  seniorToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 16,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#dce7e4",
+    backgroundColor: "#fff",
+  },
+  seniorToggleOn: { borderColor: "#0f8a7d", backgroundColor: "#e3f4f1" },
+  seniorTitle: { fontSize: 14, fontWeight: "700", color: "#0e2a47" },
+  seniorHint: { fontSize: 12, color: "#5b6b7b", marginTop: 2 },
+  seniorTrack: { width: 48, height: 28, borderRadius: 14, backgroundColor: "#b8ccc8", padding: 2 },
+  seniorTrackOn: { backgroundColor: "#0f8a7d" },
+  seniorThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff" },
+  seniorThumbOn: { transform: [{ translateX: 20 }] },
   totalBox: {
     flexDirection: "row",
     justifyContent: "space-between",

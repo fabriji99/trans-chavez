@@ -5,6 +5,8 @@ import { createTicket } from "@/lib/actions/cobrador";
 import { Chip } from "./Chip";
 import { BottomAction } from "./BottomAction";
 import {
+  applyDiscount,
+  SENIOR_DISCOUNT_PERCENT,
   buildReceiptLines,
   calculateSegmentPrice,
   calculateTicketTotal,
@@ -31,6 +33,7 @@ export function TicketPanel({
   const [boardingId, setBoardingId] = useState<string | null>(null);
   const [alightingId, setAlightingId] = useState<string | null>(null);
   const [passengers, setPassengers] = useState(1);
+  const [senior, setSenior] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [pending, startTransition] = useTransition();
@@ -49,13 +52,14 @@ export function TicketPanel({
   }, [boardingId, direction, ordered, stopPrices]);
 
   const fare = alightingOptions.find((o) => o.stop.id === alightingId)?.price ?? null;
-  const total = fare ? calculateTicketTotal(fare, passengers) : null;
+  const unitPrice = fare ? (senior ? applyDiscount(fare, SENIOR_DISCOUNT_PERCENT) : fare) : null;
+  const total = unitPrice ? calculateTicketTotal(unitPrice, passengers) : null;
 
   function confirm() {
     if (!boardingId || !alightingId) return;
     setError(null);
     startTransition(async () => {
-      const result = await createTicket({ tripId, boardingId, alightingId, passengers });
+      const result = await createTicket({ tripId, boardingId, alightingId, passengers, seniorDiscount: senior });
       if (result.error || !result.receipt) {
         setError(result.error ?? "No se pudo registrar el boleto.");
         return;
@@ -64,6 +68,7 @@ export function TicketPanel({
       setBoardingId(null);
       setAlightingId(null);
       setPassengers(1);
+      setSenior(false);
     });
   }
 
@@ -128,8 +133,39 @@ export function TicketPanel({
         </div>
       </div>
 
+      <button
+        type="button"
+        role="switch"
+        aria-checked={senior}
+        onClick={() => setSenior((v) => !v)}
+        className={`${card} mt-3 flex w-full items-center justify-between gap-3 text-left transition active:scale-[0.99] ${
+          senior ? "border-blue-600 bg-blue-50" : ""
+        }`}
+      >
+        <span>
+          <span className={`block text-sm font-bold ${senior ? "text-blue-700" : "text-slate-900"}`}>
+            Tercera edad · {SENIOR_DISCOUNT_PERCENT}% de descuento
+          </span>
+          <span className="block text-xs text-slate-500">
+            Aplica a todos los pasajeros de este boleto. Para un grupo mixto, cobra primero a los demás y luego a los de tercera edad.
+          </span>
+        </span>
+        <span
+          className={`flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition ${senior ? "bg-blue-600" : "bg-slate-300"}`}
+        >
+          <span className={`h-6 w-6 rounded-full bg-white shadow transition ${senior ? "translate-x-5" : ""}`} />
+        </span>
+      </button>
+
       <div className={`${card} mt-3 flex items-center justify-between`}>
-        <span className="text-sm text-slate-500">Total a cobrar</span>
+        <span className="text-sm text-slate-500">
+          Total a cobrar
+          {senior && unitPrice !== null && fare !== null && (
+            <span className="tabular block text-xs text-slate-400">
+              {passengers} × {money(unitPrice)} <span className="line-through">{money(fare)}</span>
+            </span>
+          )}
+        </span>
         <span className="tabular font-display text-2xl font-extrabold text-slate-900">
           {total !== null ? money(total) : "—"}
         </span>

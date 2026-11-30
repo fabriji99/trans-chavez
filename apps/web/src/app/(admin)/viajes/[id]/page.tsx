@@ -155,7 +155,14 @@ export default async function ViajeDetallePage({
                 </td>
                 <td className="py-2 text-slate-600">{stopById.get(t.boarding_stop_id)?.name ?? "—"}</td>
                 <td className="py-2 text-slate-600">{stopById.get(t.alighting_stop_id)?.name ?? "—"}</td>
-                <td className="py-2 text-right text-slate-600">{t.passenger_count}</td>
+                <td className="py-2 text-right text-slate-600">
+                  {t.passenger_count}
+                  {(t.discount_percent ?? 0) > 0 && (
+                      <span className="ml-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                        3ª edad −{t.discount_percent}%
+                      </span>
+                    )}
+                </td>
                 <td className="py-2 text-right text-slate-600">{money(t.fare_amount)}</td>
                 <td className="py-2 text-right text-slate-900">
                   {money(t.fare_amount * t.passenger_count)}

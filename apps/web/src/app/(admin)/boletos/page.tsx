@@ -69,7 +69,11 @@ export default async function BoletosPage() {
                   </td>
                   <td className="py-2 text-slate-600">
                     {ticket.passenger_count}
-                  </td>
+                    {(ticket.discount_percent ?? 0) > 0 && (
+                      <span className="ml-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                        3ª edad −{ticket.discount_percent}%
+                      </span>
+                    )}                  </td>
                   <td className="py-2 tabular-nums text-slate-900">
                     {new Intl.NumberFormat("es-HN", {
                       style: "currency",

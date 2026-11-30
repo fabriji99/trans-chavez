@@ -82,3 +82,11 @@ export function calculateTicketTotal(
   }
   return Math.round(farePrice * passengerCount * 100) / 100;
 }
+
+/** Descuento de tercera edad (Ley Integral de Protección al Adulto Mayor): porcentaje sobre el pasaje. */
+export const SENIOR_DISCOUNT_PERCENT = 25;
+
+/** Precio con el descuento aplicado, redondeado a centavos. */
+export function applyDiscount(price: number, percent: number): number {
+  return Math.round(price * (100 - percent)) / 100;
+}

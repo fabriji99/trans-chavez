@@ -8,6 +8,7 @@ export const newTicketSchema = z.object({
   fare_amount: z.number().nonnegative(),
   payment_method: z.literal("cash").default("cash"),
   created_by: z.string().uuid(),
+  discount_percent: z.number().min(0).max(100).default(0),
 });
 export type NewTicketInput = z.infer<typeof newTicketSchema>;
 

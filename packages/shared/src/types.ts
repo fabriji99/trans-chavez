@@ -104,6 +104,8 @@ export interface Ticket {
   synced_at: string | null;
   /** Número visible del boleto, ej. C01-061026-0007 (null en boletos antiguos). */
   ticket_number: string | null;
+  /** Porcentaje de descuento aplicado (0 = sin descuento, 25 = tercera edad). fare_amount ya lo incluye. */
+  discount_percent?: number;
 }
 
 export interface RevenueByTrip {

@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "../supabase/server";
 import { requireCobrador } from "../dal";
 import {
+  applyDiscount,
+  SENIOR_DISCOUNT_PERCENT,
   calculateSegmentPrice,
   calculateTicketTotal,
   directionLabel,
@@ -113,6 +115,8 @@ export async function createTicket(input: {
   boardingId: string;
   alightingId: string;
   passengers: number;
+  /** Descuento de tercera edad para todos los pasajeros de este boleto. */
+  seniorDiscount?: boolean;
 }): Promise<CreateTicketResult> {
   const profile = await requireCobrador();
   const supabase = await createSupabaseServerClient();
@@ -154,7 +158,10 @@ export async function createTicket(input: {
       input.boardingId,
       input.alightingId,
     );
-    const total = calculateTicketTotal(fare, passengers);
+    // Descuento de tercera edad: el porcentaje lo fija el servidor, no el teléfono
+    const discountPercent = input.seniorDiscount ? SENIOR_DISCOUNT_PERCENT : 0;
+    const unitPrice = discountPercent ? applyDiscount(fare, discountPercent) : fare;
+    const total = calculateTicketTotal(unitPrice, passengers);
 
     const createdAt = new Date();
     const day = hondurasDay(createdAt);
@@ -179,7 +186,8 @@ export async function createTicket(input: {
             boarding_stop_id: input.boardingId,
             alighting_stop_id: input.alightingId,
             passenger_count: passengers,
-            fare_amount: fare,
+            fare_amount: unitPrice,
+            discount_percent: discountPercent,
             payment_method: "cash",
             created_at: createdAt.toISOString(),
             ticket_number: ticketNumber,
@@ -203,7 +211,9 @@ export async function createTicket(input: {
           boarding: ordered.find((s) => s.id === input.boardingId)?.name ?? "",
           alighting: ordered.find((s) => s.id === input.alightingId)?.name ?? "",
           passengers,
-          unitPrice: fare,
+          unitPrice,
+          discountPercent: discountPercent || undefined,
+          regularPrice: discountPercent ? fare : undefined,
           total,
           collectorCode: profile.code,
         },
