@@ -19,6 +19,25 @@ const money = (n: number) => `L ${n.toFixed(2)}`;
 const label = "mb-2 text-xs font-bold uppercase tracking-wider text-slate-500";
 const card = "rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs";
 
+/** Ubicación del navegador (PC o teléfono); nunca bloquea el cobro: máximo 4 s. */
+function getBrowserLocation(): Promise<{ lat: number; lng: number; accuracy: number | null } | null> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 4000);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        clearTimeout(timer);
+        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy ?? null });
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(null);
+      },
+      { enableHighAccuracy: true, timeout: 4000, maximumAge: 60_000 },
+    );
+  });
+}
+
 export function TicketPanel({
   tripId,
   direction,
@@ -65,7 +84,8 @@ export function TicketPanel({
     if (!boardingId || !alightingId) return;
     setError(null);
     startTransition(async () => {
-      const result = await createTicket({ tripId, boardingId, alightingId, passengers, seniorDiscount: senior });
+      const location = await getBrowserLocation();
+      const result = await createTicket({ tripId, boardingId, alightingId, passengers, seniorDiscount: senior, location });
       if (result.error || !result.receipt) {
         setError(result.error ?? "No se pudo registrar el boleto.");
         return;

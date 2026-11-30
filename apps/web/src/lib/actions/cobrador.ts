@@ -117,6 +117,8 @@ export async function createTicket(input: {
   passengers: number;
   /** Descuento de tercera edad para todos los pasajeros de este boleto. */
   seniorDiscount?: boolean;
+  /** Ubicación del navegador al cobrar (opcional). */
+  location?: { lat: number; lng: number; accuracy?: number | null } | null;
 }): Promise<CreateTicketResult> {
   const profile = await requireCobrador();
   const supabase = await createSupabaseServerClient();
@@ -129,6 +131,12 @@ export async function createTicket(input: {
     if (!Number.isFinite(passengers) || passengers < 1 || passengers > 99) {
       return { error: "La cantidad de pasajeros no es válida." };
     }
+
+    const l = input.location;
+    const loc =
+      l && Number.isFinite(l.lat) && Number.isFinite(l.lng) && Math.abs(l.lat) <= 90 && Math.abs(l.lng) <= 180
+        ? { lat: l.lat, lng: l.lng, accuracy: l.accuracy != null && Number.isFinite(l.accuracy) && l.accuracy >= 0 ? l.accuracy : null }
+        : null;
 
     const trip = await getOwnTrip(supabase, input.tripId, profile.id);
     if (trip.status !== "in_progress") {
@@ -191,6 +199,9 @@ export async function createTicket(input: {
             passenger_count: passengers,
             fare_amount: unitPrice,
             discount_percent: discountPercent,
+            lat: loc?.lat ?? null,
+            lng: loc?.lng ?? null,
+            location_accuracy: loc?.accuracy ?? null,
             payment_method: "cash",
             created_at: createdAt.toISOString(),
             ticket_number: ticketNumber,
