@@ -127,10 +127,9 @@ export default async function ViajeDetallePage({
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
         {[
-          { label: "Boletos", value: String(tickets.length) },
-          { label: "Pasajeros", value: String(passengers) },
+          { label: "Boletos (pasajeros)", value: String(passengers) },
           { label: "Total cobrado", value: money(total) },
         ].map((stat) => (
           <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3 sm:p-4">
@@ -144,7 +143,7 @@ export default async function ViajeDetallePage({
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-base font-extrabold text-slate-900">Mapa de cobros</h2>
           <p className="text-xs text-slate-500">
-            {mapPoints.length} de {tickets.length} boletos con ubicación · el número indica el orden de cobro
+            {mapPoints.length} de {tickets.length} cobros con ubicación · el número indica el orden de cobro
           </p>
         </div>
         {mapPoints.length > 0 ? (

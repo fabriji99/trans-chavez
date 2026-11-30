@@ -95,7 +95,7 @@ const totalsOf = (trips: TripRow[]): Totals => {
   const tk = trips.flatMap((t) => t.tickets);
   return {
     trips: trips.length,
-    tickets: tk.length,
+    tickets: tk.reduce((n, k) => n + k.passenger_count, 0),
     passengers: tk.reduce((n, k) => n + k.passenger_count, 0),
     revenue: revenueOf(tk),
   };

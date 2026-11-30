@@ -39,10 +39,10 @@ export default async function CobradorHome() {
   const day = { tickets: 0, passengers: 0, total: 0 };
   for (const t of (ticketData as Pick<Ticket, "trip_id" | "passenger_count" | "fare_amount">[] | null) ?? []) {
     const s = stats.get(t.trip_id) ?? { count: 0, total: 0 };
-    s.count += 1;
+    s.count += t.passenger_count;
     s.total += t.fare_amount * t.passenger_count;
     stats.set(t.trip_id, s);
-    day.tickets += 1;
+    day.tickets += t.passenger_count;
     day.passengers += t.passenger_count;
     day.total += t.fare_amount * t.passenger_count;
   }
@@ -66,11 +66,10 @@ export default async function CobradorHome() {
             {inProgress ? " · 1 en curso" : ""}
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           {[
             ["Viajes", trips.length],
             ["Boletos", day.tickets],
-            ["Pasajeros", day.passengers],
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl bg-black/15 px-3 py-2">
               <p className="text-[11px] font-semibold text-white/80">{label}</p>

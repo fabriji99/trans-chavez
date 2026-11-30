@@ -71,12 +71,8 @@ export function TripDetailScreen({
 
       <View style={styles.summary}>
         <View style={styles.summaryItem}>
-          <Text style={styles.summaryValue}>{tickets.length}</Text>
-          <Text style={styles.summaryLabel}>boletos</Text>
-        </View>
-        <View style={styles.summaryItem}>
           <Text style={styles.summaryValue}>{passengers}</Text>
-          <Text style={styles.summaryLabel}>pasajeros</Text>
+          <Text style={styles.summaryLabel}>boletos</Text>
         </View>
       </View>
 

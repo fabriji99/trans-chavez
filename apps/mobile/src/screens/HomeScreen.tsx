@@ -70,7 +70,7 @@ export function HomeScreen({
       trip: lt.trip,
       route: routeById.get(lt.trip.route_id),
       bus: busById.get(lt.trip.bus_id),
-      ticketCount: lt.tickets.length,
+      ticketCount: lt.tickets.reduce((n, t) => n + t.passenger_count, 0),
       passengers: lt.tickets.reduce((n, t) => n + t.passenger_count, 0),
       total: lt.tickets.reduce((n, t) => n + t.fare_amount * t.passenger_count, 0),
     }));
@@ -104,7 +104,7 @@ export function HomeScreen({
             trip,
             route: routeById.get(trip.route_id),
             bus: busById.get(trip.bus_id),
-            ticketCount: counts.get(trip.id)?.n ?? 0,
+            ticketCount: counts.get(trip.id)?.pax ?? 0,
             passengers: counts.get(trip.id)?.pax ?? 0,
             total: counts.get(trip.id)?.total ?? 0,
           });
@@ -168,7 +168,6 @@ export function HomeScreen({
             {[
               ["Viajes", rows.length],
               ["Boletos", day.tickets],
-              ["Pasajeros", day.passengers],
             ].map(([label, value]) => (
               <View key={label} style={styles.dayStat}>
                 <Text style={styles.dayStatLabel}>{label}</Text>

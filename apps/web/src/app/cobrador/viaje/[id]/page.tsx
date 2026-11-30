@@ -81,10 +81,9 @@ export default async function ViajePage({ params }: { params: Promise<{ id: stri
         />
       )}
 
-      <div className="mt-8 grid grid-cols-3 gap-2">
+      <div className="mt-8 grid grid-cols-2 gap-2">
         {[
-          { label: "Boletos", value: String(tickets.length) },
-          { label: "Pasajeros", value: String(passengers) },
+          { label: "Boletos", value: String(passengers) },
           { label: "Cobrado", value: money(total) },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-xs">

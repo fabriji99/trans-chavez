@@ -52,7 +52,7 @@ function summarize(trips: MonthTrip[]) {
     for (const k of t.tickets) {
       revenue += k.fare_amount * k.passenger_count;
       passengers += k.passenger_count;
-      tickets += 1;
+      tickets += k.passenger_count;
     }
   }
   return { revenue, tickets, passengers, trips: trips.length };
