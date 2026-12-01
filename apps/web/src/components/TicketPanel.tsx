@@ -5,8 +5,8 @@ import { createTicket } from "@/lib/actions/cobrador";
 import { Chip } from "./Chip";
 import { BottomAction } from "./BottomAction";
 import {
-  applyDiscount,
-  SENIOR_DISCOUNT_PERCENT,
+  applySeniorDiscount,
+  SENIOR_DISCOUNT_AMOUNT,
   buildReceiptLines,
   calculateSegmentPrice,
   calculateTicketTotal,
@@ -77,7 +77,7 @@ export function TicketPanel({
   }, [boardingId, direction, ordered, stopPrices]);
 
   const fare = alightingOptions.find((o) => o.stop.id === alightingId)?.price ?? null;
-  const unitPrice = fare ? (senior ? applyDiscount(fare, SENIOR_DISCOUNT_PERCENT) : fare) : null;
+  const unitPrice = fare ? (senior ? applySeniorDiscount(fare) : fare) : null;
   const total = unitPrice ? calculateTicketTotal(unitPrice, passengers) : null;
 
   function confirm() {
@@ -175,7 +175,7 @@ export function TicketPanel({
       >
         <span>
           <span className={`block text-sm font-bold ${senior ? "text-blue-700" : "text-slate-900"}`}>
-            Tercera edad · {SENIOR_DISCOUNT_PERCENT}% de descuento
+            Tercera edad · L{SENIOR_DISCOUNT_AMOUNT} de descuento
           </span>
           <span className="block text-xs text-slate-500">
             Un boleto por persona: el descuento aplica a un solo pasajero. Los demás pasajeros se cobran en boletos aparte.

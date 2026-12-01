@@ -18,8 +18,8 @@ import { ReceiptView } from "../components/ReceiptView";
 import { confirmAction, notify } from "../lib/dialogs";
 import { formatCurrency } from "../lib/format";
 import {
-  applyDiscount,
-  SENIOR_DISCOUNT_PERCENT,
+  applySeniorDiscount,
+  SENIOR_DISCOUNT_AMOUNT,
   calculateSegmentPrice,
   calculateTicketTotal,
   newTicketSchema,
@@ -120,7 +120,7 @@ export function TicketScreen({
     [alightingOptions, alightingId],
   );
 
-  const unitPrice = fare ? (senior ? applyDiscount(fare, SENIOR_DISCOUNT_PERCENT) : fare) : null;
+  const unitPrice = fare ? (senior ? applySeniorDiscount(fare) : fare) : null;
   const total = unitPrice ? calculateTicketTotal(unitPrice, passengerCount) : null;
 
   async function handleConfirm() {
@@ -136,7 +136,8 @@ export function TicketScreen({
         fare_amount: unitPrice,
         payment_method: "cash",
         created_by: profile.id,
-        discount_percent: senior ? SENIOR_DISCOUNT_PERCENT : 0,
+        discount_percent: 0,
+        discount_amount: senior ? Math.min(SENIOR_DISCOUNT_AMOUNT, fare) : 0,
         lat: where?.lat ?? null,
         lng: where?.lng ?? null,
         location_accuracy: where?.accuracy ?? null,
@@ -154,7 +155,7 @@ export function TicketScreen({
         unitPrice,
         total: total ?? 0,
         collectorCode: profile.code,
-        discountPercent: senior ? SENIOR_DISCOUNT_PERCENT : undefined,
+        discountAmount: senior ? Math.min(SENIOR_DISCOUNT_AMOUNT, fare) : undefined,
         regularPrice: senior ? fare : undefined,
       });
       resetToFullRoute();
@@ -307,7 +308,7 @@ export function TicketScreen({
       >
         <View style={{ flex: 1 }}>
           <Text style={[styles.seniorTitle, senior && { color: "#0b6f65" }]}>
-            Tercera edad · {SENIOR_DISCOUNT_PERCENT}% de descuento
+            Tercera edad · L{SENIOR_DISCOUNT_AMOUNT} de descuento
           </Text>
           <Text style={styles.seniorHint}>
             Un boleto por persona: el descuento aplica a un solo pasajero. Los demás pasajeros se cobran en boletos aparte.

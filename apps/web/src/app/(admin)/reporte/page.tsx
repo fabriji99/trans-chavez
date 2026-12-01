@@ -82,7 +82,7 @@ export default async function ReportePage({ searchParams }: { searchParams: SP }
           <tbody>
             {r.tickets.slice(0, TICKET_LIMIT).map((k) => (
               <tr key={k.number} className="border-b border-slate-100">
-                <td className={td}>{k.number}{k.discount > 0 ? ` (−${k.discount}%)` : ""}</td>
+                <td className={td}>{k.number}{k.discount > 0 ? ` (−L${k.discount})` : ""}</td>
                 <td className={td}>{k.route}</td>
                 <td className={td}>{k.boarding} → {k.alighting}</td>
                 <td className={td}>{k.cobrador}</td>

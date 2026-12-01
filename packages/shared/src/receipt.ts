@@ -16,8 +16,8 @@ export interface ReceiptData {
   unitPrice: number;
   total: number;
   collectorCode: string | null;
-  /** Descuento aplicado (ej. 25 = tercera edad); unitPrice ya lo incluye. */
-  discountPercent?: number;
+  /** Descuento en lempiras (tercera edad); unitPrice ya lo incluye. */
+  discountAmount?: number;
   /** Precio normal sin descuento (solo cuando hay descuento). */
   regularPrice?: number;
 }
@@ -72,10 +72,10 @@ function wrap(text: string, cols: number): string[] {
 
 /** Líneas del descuento (vacío si el boleto no lo tiene). */
 function discountLines(d: ReceiptData, cols: number): string[] {
-  if (!d.discountPercent || d.regularPrice === undefined) return [];
+  if (!d.discountAmount || d.regularPrice === undefined) return [];
   return [
     leftRight("Tarifa normal", money(d.regularPrice), cols),
-    leftRight(`Desc. 3a edad ${d.discountPercent}%`, `-${money(d.regularPrice - d.unitPrice)}`, cols),
+    leftRight("Desc. 3a edad", `-${money(d.regularPrice - d.unitPrice)}`, cols),
   ];
 }
 

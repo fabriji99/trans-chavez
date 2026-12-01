@@ -155,7 +155,7 @@ export async function loadReport(supabase: Supabase, f: ReportFilters): Promise<
       cobrador: cobradorName.get(t.cobrador_id) ?? "—",
       passengers: k.passenger_count,
       unit: k.fare_amount,
-      discount: k.discount_percent ?? 0,
+      discount: k.discount_amount ?? 0,
       total: k.fare_amount * k.passenger_count,
     }));
 

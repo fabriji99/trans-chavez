@@ -106,6 +106,8 @@ export interface Ticket {
   ticket_number: string | null;
   /** Porcentaje de descuento aplicado (0 = sin descuento, 25 = tercera edad). fare_amount ya lo incluye. */
   discount_percent?: number;
+  /** Descuento en lempiras por pasajero (tercera edad). fare_amount ya lo incluye. */
+  discount_amount?: number;
   /** Dónde se emitió el boleto (GPS). Opcional: puede faltar sin permiso o sin señal GPS. */
   lat?: number | null;
   lng?: number | null;

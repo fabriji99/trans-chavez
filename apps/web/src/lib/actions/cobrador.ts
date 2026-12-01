@@ -6,8 +6,8 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "../supabase/server";
 import { requireCobrador } from "../dal";
 import {
-  applyDiscount,
-  SENIOR_DISCOUNT_PERCENT,
+  applySeniorDiscount,
+  SENIOR_DISCOUNT_AMOUNT,
   calculateSegmentPrice,
   calculateTicketTotal,
   directionLabel,
@@ -170,8 +170,8 @@ export async function createTicket(input: {
     if (input.seniorDiscount && passengers !== 1) {
       return { error: "El descuento de tercera edad es de un solo pasajero por boleto." };
     }
-    const discountPercent = input.seniorDiscount ? SENIOR_DISCOUNT_PERCENT : 0;
-    const unitPrice = discountPercent ? applyDiscount(fare, discountPercent) : fare;
+    const discountAmount = input.seniorDiscount ? Math.min(SENIOR_DISCOUNT_AMOUNT, fare) : 0;
+    const unitPrice = discountAmount ? applySeniorDiscount(fare) : fare;
     const total = calculateTicketTotal(unitPrice, passengers);
 
     const createdAt = new Date();
@@ -198,7 +198,8 @@ export async function createTicket(input: {
             alighting_stop_id: input.alightingId,
             passenger_count: passengers,
             fare_amount: unitPrice,
-            discount_percent: discountPercent,
+            discount_percent: 0,
+            discount_amount: discountAmount,
             lat: loc?.lat ?? null,
             lng: loc?.lng ?? null,
             location_accuracy: loc?.accuracy ?? null,
@@ -226,8 +227,8 @@ export async function createTicket(input: {
           alighting: ordered.find((s) => s.id === input.alightingId)?.name ?? "",
           passengers,
           unitPrice,
-          discountPercent: discountPercent || undefined,
-          regularPrice: discountPercent ? fare : undefined,
+          discountAmount: discountAmount || undefined,
+          regularPrice: discountAmount ? fare : undefined,
           total,
           collectorCode: profile.code,
         },

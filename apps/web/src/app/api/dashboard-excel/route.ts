@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     ...rows.map((g): Cell[] => [g.name, g.trips, g.tickets, g.passengers, money(g.revenue)]),
   ];
   const boletos: Cell[][] = [
-    head("N.º boleto", "Fecha y hora", "Ruta", "Sube en", "Baja en", "Cobrador", "Pasajeros", "Precio c/u", "Descuento %", "Total"),
+    head("N.º boleto", "Fecha y hora", "Ruta", "Sube en", "Baja en", "Cobrador", "Pasajeros", "Precio c/u", "Descuento (L)", "Total"),
     ...r.tickets.map((k): Cell[] => [
       k.number,
       new Date(k.at).toLocaleString("es-HN", { timeZone: TZ, hour12: false }),

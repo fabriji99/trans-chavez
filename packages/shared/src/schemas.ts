@@ -9,6 +9,7 @@ export const newTicketSchema = z.object({
   payment_method: z.literal("cash").default("cash"),
   created_by: z.string().uuid(),
   discount_percent: z.number().min(0).max(100).default(0),
+  discount_amount: z.number().min(0).default(0),
   lat: z.number().min(-90).max(90).nullish(),
   lng: z.number().min(-180).max(180).nullish(),
   location_accuracy: z.number().nonnegative().nullish(),
