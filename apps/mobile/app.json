@@ -25,7 +25,12 @@
         "BLUETOOTH_CONNECT",
         "BLUETOOTH_SCAN",
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
       ]
     },
     "web": {
@@ -46,6 +51,11 @@
           "bluetoothAlwaysPermission": "Permite conectar con la impresora de boletos."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "567efed5-c1b6-4da0-b085-f9eb45fdf68e"
+      }
+    }
   }
 }

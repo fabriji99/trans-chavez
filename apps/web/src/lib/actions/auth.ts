@@ -27,7 +27,14 @@ export async function signIn(
   });
 
   if (error) {
-    return { error: "Credenciales inválidas." };
+    // No todo fallo es una contraseña mala: distinguirlo evita confundir al usuario
+    if (error.status === 429) {
+      return { error: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo." };
+    }
+    if (error.code === "invalid_credentials" || error.status === 400) {
+      return { error: "Credenciales inválidas." };
+    }
+    return { error: "No se pudo conectar con el servidor. Intenta de nuevo en unos minutos." };
   }
 
   // Una sola sesión por usuario: cierra la que estuviera abierta en otro dispositivo
