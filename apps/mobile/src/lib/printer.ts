@@ -1,6 +1,7 @@
 import { BleManager, Device, Characteristic } from "react-native-ble-plx";
 import { PermissionsAndroid, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { hasBuiltInPrinter, printBuiltIn } from "./sunmiPrinter";
 
 /**
  * Impresora térmica por Bluetooth Low Energy (BLE).
@@ -20,9 +21,14 @@ export interface FoundPrinter {
   name: string;
 }
 
+/** Impresora térmica integrada de los POS SUNMI (P3H, V2, etc.). */
+export const BUILTIN_PRINTER: FoundPrinter = { id: "sunmi-builtin", name: "Impresora integrada (SUNMI)" };
+
+/** Impresora guardada; si no hay y el equipo es un SUNMI, usa la integrada. */
 export async function getSavedPrinter(): Promise<FoundPrinter | null> {
   const raw = await AsyncStorage.getItem(SAVED_KEY);
-  return raw ? (JSON.parse(raw) as FoundPrinter) : null;
+  if (raw) return JSON.parse(raw) as FoundPrinter;
+  return (await hasBuiltInPrinter()) ? BUILTIN_PRINTER : null;
 }
 
 export async function savePrinter(p: FoundPrinter): Promise<void> {
@@ -75,7 +81,7 @@ export async function scanPrinters(
   });
 }
 
-function toBase64(bytes: Uint8Array): string {
+export function toBase64(bytes: Uint8Array): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   let out = "";
   for (let i = 0; i < bytes.length; i += 3) {
@@ -101,9 +107,10 @@ async function findWritable(device: Device): Promise<Characteristic> {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Envía los bytes a la impresora guardada. Conecta, imprime y desconecta. */
-export async function printBytes(bytes: Uint8Array): Promise<void> {
+export async function printBytes(bytes: Uint8Array, lines?: string[]): Promise<void> {
   const saved = await getSavedPrinter();
   if (!saved) throw new Error("NO_PRINTER");
+  if (saved.id === BUILTIN_PRINTER.id) return printBuiltIn(bytes, lines);
   await ensurePermissions();
 
   let device: Device | null = null;

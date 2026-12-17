@@ -2,13 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
-  Platform,
-  SafeAreaView,
-  StatusBar as RNStatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import type { Session } from "@supabase/supabase-js";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -46,6 +44,17 @@ async function readCachedProfile(): Promise<Profile | null> {
 }
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent() {
+  // Márgenes reales de la pantalla: barra de estado arriba y botones de Android abajo
+  const insets = useSafeAreaInsets();
+
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [initializing, setInitializing] = useState(true);
@@ -199,7 +208,7 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="dark" />
       {screen.name === "home" && (
         <HomeScreen
@@ -244,17 +253,13 @@ export default function App() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Deja libre la barra de estado (hora, batería) para que los botones de arriba se puedan tocar
-  safe: {
-    flex: 1,
-    backgroundColor: "#f8fafc",
-    paddingTop: Platform.OS === "android" ? (RNStatusBar.currentHeight ?? 0) : 0,
-  },
+  // El padding (barra de estado y botones de Android) se calcula con los márgenes del equipo
+  safe: { flex: 1, backgroundColor: "#f8fafc" },
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
   errorText: { textAlign: "center", color: "#dc2626", fontSize: 15 },
 });

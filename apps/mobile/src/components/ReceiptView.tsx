@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { buildReceiptEscPos, buildReceiptLines } from "@trans-chavez/shared";
 import type { ReceiptData } from "@trans-chavez/shared";
 import {
+  BUILTIN_PRINTER,
   forgetPrinter,
   getSavedPrinter,
   printBytes,
@@ -10,6 +11,7 @@ import {
   scanPrinters,
 } from "../lib/printer";
 import type { FoundPrinter } from "../lib/printer";
+import { hasBuiltInPrinter } from "../lib/sunmiPrinter";
 
 /**
  * Ticket recién cobrado: vista previa, impresión y selección de impresora.
@@ -23,12 +25,13 @@ export function ReceiptView({ data, onDone }: { data: ReceiptData; onDone: () =>
   const [scanning, setScanning] = useState(false);
   const [found, setFound] = useState<FoundPrinter[]>([]);
   const [picking, setPicking] = useState(false);
+  const [builtIn, setBuiltIn] = useState(false);
 
   async function print() {
     setPrinting(true);
     setError(null);
     try {
-      await printBytes(buildReceiptEscPos(data));
+      await printBytes(buildReceiptEscPos(data), buildReceiptLines(data));
       setPrinted(true);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
@@ -41,6 +44,7 @@ export function ReceiptView({ data, onDone }: { data: ReceiptData; onDone: () =>
 
   useEffect(() => {
     (async () => {
+      setBuiltIn(await hasBuiltInPrinter());
       const saved = await getSavedPrinter();
       setPrinter(saved);
       if (saved) void print();
@@ -110,6 +114,19 @@ export function ReceiptView({ data, onDone }: { data: ReceiptData; onDone: () =>
           </Pressable>
         ) : (
           <View>
+            {builtIn && (
+              <Pressable
+                style={styles.secondary}
+                onPress={async () => {
+                  await forgetPrinter(); // sin impresora guardada se usa la integrada
+                  setPrinter(BUILTIN_PRINTER);
+                  setPicking(false);
+                  void print();
+                }}
+              >
+                <Text style={styles.secondaryText}>Usar impresora integrada</Text>
+              </Pressable>
+            )}
             <Pressable style={styles.secondary} onPress={search} disabled={scanning}>
               <Text style={styles.secondaryText}>
                 {scanning ? "Buscando..." : "Buscar impresoras por Bluetooth"}
