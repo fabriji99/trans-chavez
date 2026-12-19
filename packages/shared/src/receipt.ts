@@ -124,6 +124,12 @@ function encodeText(text: string): number[] {
   return bytes;
 }
 
+/**
+ * Prueba de corte automático. Si la impresora no tiene cuchilla el comando se ignora.
+ * Poner en false para volver al avance de papel normal.
+ */
+const AUTO_CUT = true;
+
 /** Bytes ESC/POS listos para enviar a la impresora. */
 export function buildReceiptEscPos(d: ReceiptData, cols = RECEIPT_COLUMNS): Uint8Array {
   const out: number[] = [];
@@ -169,6 +175,11 @@ export function buildReceiptEscPos(d: ReceiptData, cols = RECEIPT_COLUMNS): Uint
   if (d.collectorCode) text(`Cobrador: ${d.collectorCode}`);
   out.push(ESC, 0x61, 1);
   text("Gracias por viajar con nosotros");
-  out.push(ESC, 0x64, 4); // avanzar 4 líneas para poder cortar el papel
+  if (AUTO_CUT) {
+    out.push(ESC, 0x64, 3); // avanzar un poco
+    out.push(GS, 0x56, 0x42, 0x00); // GS V B 0: avanzar a la posición de corte y cortar
+  } else {
+    out.push(ESC, 0x64, 4); // avanzar 4 líneas para poder rasgar el papel
+  }
   return Uint8Array.from(out);
 }
