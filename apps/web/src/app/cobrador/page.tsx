@@ -100,12 +100,10 @@ export default async function CobradorHome() {
         {trips.map((trip) => {
           const route = routeById.get(trip.route_id);
           const s = stats.get(trip.id) ?? { count: 0, total: 0 };
-          return (
-            <Link
-              key={trip.id}
-              href={`/cobrador/viaje/${trip.id}`}
-              className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
-            >
+          const inProgress = trip.status === "in_progress";
+          const cardClass = "block rounded-2xl border border-slate-200 bg-white p-4 shadow-xs";
+          const content = (
+            <>
               <p className="font-display font-bold text-slate-900">{route?.name ?? "—"}</p>
               <p className="mt-0.5 text-sm text-slate-500">
                 Bus {busById.get(trip.bus_id)?.plate ?? "—"} ·{" "}
@@ -115,8 +113,8 @@ export default async function CobradorHome() {
                   minute: "2-digit",
                 })}
               </p>
-              <div className="mt-3 text-xs">
-                {trip.status === "in_progress" ? (
+              <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+                {inProgress ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
                     En curso
@@ -124,11 +122,23 @@ export default async function CobradorHome() {
                   </span>
                 ) : (
                   <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                    Finalizado · ver boletos
+                    Finalizado
                   </span>
                 )}
+                <span className="tabular font-semibold text-slate-700">
+                  {s.count} {s.count === 1 ? "pasajero" : "pasajeros"}
+                </span>
               </div>
+            </>
+          );
+          return inProgress ? (
+            <Link key={trip.id} href={`/cobrador/viaje/${trip.id}`} className={cardClass}>
+              {content}
             </Link>
+          ) : (
+            <div key={trip.id} className={cardClass}>
+              {content}
+            </div>
           );
         })}
       </div>

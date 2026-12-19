@@ -198,33 +198,40 @@ export function HomeScreen({
           ListEmptyComponent={
             <Text style={styles.empty}>Hoy no tienes viajes. Toca "Iniciar viaje".</Text>
           }
-          renderItem={({ item }) => (
-            <Pressable
-              style={styles.card}
-              onPress={() => {
-                if (!item.route) return;
-                if (item.trip.status === "in_progress") onOpenTrip(item.trip, item.route);
-                else onViewTrip(item.trip, item.route);
-              }}
-              disabled={!item.route}
-            >
-              <Text style={styles.cardTitle}>{item.route?.name ?? "—"}</Text>
-              <Text style={styles.cardSubtitle}>
-                Bus {item.bus?.plate ?? "—"} ·{" "}
-                {new Date(item.trip.departure_at).toLocaleString("es-HN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  day: "2-digit",
-                  month: "short",
-                })}
-              </Text>
-              <Text style={[styles.cardStatus, item.trip.status === "in_progress" ? styles.statusActive : styles.statusDone]}>
-                {STATUS_LABEL[item.trip.status]}
-                {item.trip.status === "completed" ? " · ver boletos" : ""}
-                {isTripOverdue(item.trip) ? ` · más de ${TRIP_OPEN_ALERT_MINUTES} min abierto` : ""}
-              </Text>
-            </Pressable>
-          )}
+          renderItem={({ item }) => {
+            const inProgress = item.trip.status === "in_progress";
+            return (
+              <Pressable
+                style={styles.card}
+                onPress={() => {
+                  // Un viaje finalizado ya no se puede abrir: solo se ve su total de pasajeros
+                  if (!item.route || !inProgress) return;
+                  onOpenTrip(item.trip, item.route);
+                }}
+                disabled={!item.route || !inProgress}
+              >
+                <Text style={styles.cardTitle}>{item.route?.name ?? "—"}</Text>
+                <Text style={styles.cardSubtitle}>
+                  Bus {item.bus?.plate ?? "—"} ·{" "}
+                  {new Date(item.trip.departure_at).toLocaleString("es-HN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    day: "2-digit",
+                    month: "short",
+                  })}
+                </Text>
+                <View style={styles.cardFooter}>
+                  <Text style={[styles.cardStatus, inProgress ? styles.statusActive : styles.statusDone]}>
+                    {STATUS_LABEL[item.trip.status]}
+                    {isTripOverdue(item.trip) ? ` · más de ${TRIP_OPEN_ALERT_MINUTES} min abierto` : ""}
+                  </Text>
+                  <Text style={styles.cardStats}>
+                    {item.passengers} {item.passengers === 1 ? "pasajero" : "pasajeros"}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          }}
         />
       )}
     </View>
