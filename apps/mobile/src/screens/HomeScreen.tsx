@@ -156,8 +156,8 @@ export function HomeScreen({
         <View style={styles.dayCard}>
           <View style={styles.dayTop}>
             <View>
-              <Text style={styles.dayLabel}>PASAJEROS DEL DÍA</Text>
-              <Text style={styles.dayTotal}>{day.passengers}</Text>
+              <Text style={styles.dayLabel}>TOTAL DEL DÍA</Text>
+              <Text style={styles.dayTotal}>L {day.total.toFixed(2)}</Text>
             </View>
             <Text style={styles.dayPill}>
               {finished} {finished === 1 ? "finalizado" : "finalizados"}
@@ -165,7 +165,10 @@ export function HomeScreen({
             </Text>
           </View>
           <View style={styles.dayStats}>
-            {[["Viajes", rows.length]].map(([label, value]) => (
+            {[
+              ["Viajes", rows.length],
+              ["Pasajeros", day.passengers],
+            ].map(([label, value]) => (
               <View key={label} style={styles.dayStat}>
                 <Text style={styles.dayStatLabel}>{label}</Text>
                 <Text style={styles.dayStatValue}>{value}</Text>

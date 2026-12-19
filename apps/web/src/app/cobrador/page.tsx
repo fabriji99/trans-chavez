@@ -5,6 +5,7 @@ import { hondurasDay, isTripOverdue, TRIP_OPEN_ALERT_MINUTES } from "@trans-chav
 import type { Bus, Route, Ticket, Trip } from "@trans-chavez/shared";
 
 const TZ = "America/Tegucigalpa";
+const money = (n: number) => `L ${n.toFixed(2)}`;
 
 export default async function CobradorHome() {
   const profile = await requireCobrador();
@@ -57,16 +58,19 @@ export default async function CobradorHome() {
       <section className="mb-4 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-700 p-4 text-white shadow-lg shadow-blue-600/20">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white/80">Pasajeros del día</p>
-            <p className="tabular mt-1 font-display text-3xl font-extrabold tracking-tight">{day.passengers}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/80">Total del día</p>
+            <p className="tabular mt-1 font-display text-3xl font-extrabold tracking-tight">{money(day.total)}</p>
           </div>
           <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">
             {finished} {finished === 1 ? "finalizado" : "finalizados"}
             {inProgress ? " · 1 en curso" : ""}
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-2">
-          {[["Viajes", trips.length]].map(([label, value]) => (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {[
+            ["Viajes", trips.length],
+            ["Pasajeros", day.passengers],
+          ].map(([label, value]) => (
             <div key={label} className="rounded-2xl bg-black/15 px-3 py-2">
               <p className="text-[11px] font-semibold text-white/80">{label}</p>
               <p className="tabular font-display text-xl font-extrabold">{value}</p>
