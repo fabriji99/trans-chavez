@@ -115,7 +115,7 @@ export default async function CobradorHome() {
                   minute: "2-digit",
                 })}
               </p>
-              <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+              <div className="mt-3 text-xs">
                 {trip.status === "in_progress" ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
@@ -127,9 +127,6 @@ export default async function CobradorHome() {
                     Finalizado · ver boletos
                   </span>
                 )}
-                <span className="tabular font-semibold text-slate-700">
-                  {s.count} {s.count === 1 ? "pasajero" : "pasajeros"}
-                </span>
               </div>
             </Link>
           );

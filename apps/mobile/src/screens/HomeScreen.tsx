@@ -218,16 +218,11 @@ export function HomeScreen({
                   month: "short",
                 })}
               </Text>
-              <View style={styles.cardFooter}>
-                <Text style={[styles.cardStatus, item.trip.status === "in_progress" ? styles.statusActive : styles.statusDone]}>
-                  {STATUS_LABEL[item.trip.status]}
-                  {item.trip.status === "completed" ? " · ver boletos" : ""}
-                  {isTripOverdue(item.trip) ? ` · más de ${TRIP_OPEN_ALERT_MINUTES} min abierto` : ""}
-                </Text>
-                <Text style={styles.cardStats}>
-                  {item.passengers} {item.passengers === 1 ? "pasajero" : "pasajeros"}
-                </Text>
-              </View>
+              <Text style={[styles.cardStatus, item.trip.status === "in_progress" ? styles.statusActive : styles.statusDone]}>
+                {STATUS_LABEL[item.trip.status]}
+                {item.trip.status === "completed" ? " · ver boletos" : ""}
+                {isTripOverdue(item.trip) ? ` · más de ${TRIP_OPEN_ALERT_MINUTES} min abierto` : ""}
+              </Text>
             </Pressable>
           )}
         />

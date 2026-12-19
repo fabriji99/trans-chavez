@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   chipDisabled: { opacity: 0.4 },
   hint: { fontSize: 13, color: "#8a9bab" },
   chipText: { fontSize: 13, color: "#334155" },
-  chipTextActive: { color: "#0f8a7d", fontWeight: "700" },
+  chipTextActive: { color: "#ffffff", fontWeight: "700" },
   stepper: { flexDirection: "row", alignItems: "center", gap: 16 },
   stepperButton: {
     width: 40,
