@@ -1,5 +1,5 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createBus, deleteBus } from "@/lib/actions/buses";
+import { createBus } from "@/lib/actions/buses";
 import type { Bus } from "@trans-chavez/shared";
 
 export default async function BusesPage() {
@@ -53,7 +53,6 @@ export default async function BusesPage() {
               <th className="py-2">Placa</th>
               <th className="py-2">Nombre</th>
               <th className="py-2">Capacidad</th>
-              <th className="py-2" />
             </tr>
           </thead>
           <tbody>
@@ -62,22 +61,11 @@ export default async function BusesPage() {
                 <td className="py-2 text-slate-900">{bus.plate}</td>
                 <td className="py-2 text-slate-600">{bus.name ?? "—"}</td>
                 <td className="py-2 text-slate-600">{bus.capacity}</td>
-                <td className="py-2 text-right">
-                  <form action={deleteBus}>
-                    <input type="hidden" name="id" value={bus.id} />
-                    <button
-                      type="submit"
-                      className="text-xs text-red-600 hover:underline"
-                    >
-                      Eliminar
-                    </button>
-                  </form>
-                </td>
               </tr>
             ))}
             {buses.length === 0 && (
               <tr>
-                <td colSpan={4} className="py-4 text-center text-slate-400">
+                <td colSpan={3} className="py-4 text-center text-slate-400">
                   Aún no hay buses registrados.
                 </td>
               </tr>
