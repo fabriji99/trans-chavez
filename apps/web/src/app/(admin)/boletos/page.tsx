@@ -4,21 +4,28 @@ import type { Ticket, Trip, Route, Stop } from "@trans-chavez/shared";
 export default async function BoletosPage() {
   const supabase = await createSupabaseServerClient();
 
-  const [ticketsRes, tripsRes, routesRes, stopsRes] = await Promise.all([
-    supabase
-      .from("tickets")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100),
-    supabase.from("trips").select("*"),
-    supabase.from("routes").select("*"),
-    supabase.from("stops").select("*"),
-  ]);
+  const { data: ticketsData } = await supabase
+    .from("tickets")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  const tickets = (ticketsData as Ticket[]) ?? [];
 
-  const tickets = (ticketsRes.data as Ticket[]) ?? [];
-  const trips = (tripsRes.data as Trip[]) ?? [];
-  const routes = (routesRes.data as Route[]) ?? [];
-  const stops = (stopsRes.data as Stop[]) ?? [];
+  // Solo los viajes y paradas que de verdad usan estos 100 boletos (no toda la tabla)
+  const tripIds = [...new Set(tickets.map((t) => t.trip_id))];
+  const [tripsRes, stopsRes] = await Promise.all([
+    tripIds.length
+      ? supabase.from("trips").select("id, route_id").in("id", tripIds)
+      : Promise.resolve({ data: [] }),
+    supabase.from("stops").select("id, name"),
+  ]);
+  const trips = (tripsRes.data as Pick<Trip, "id" | "route_id">[] | null) ?? [];
+  const stops = (stopsRes.data as Pick<Stop, "id" | "name">[] | null) ?? [];
+  const routeIds = [...new Set(trips.map((t) => t.route_id))];
+  const { data: routesData } = routeIds.length
+    ? await supabase.from("routes").select("id, name").in("id", routeIds)
+    : { data: [] };
+  const routes = (routesData as Pick<Route, "id" | "name">[] | null) ?? [];
 
   const tripById = new Map(trips.map((t) => [t.id, t]));
   const routeById = new Map(routes.map((r) => [r.id, r]));
