@@ -82,7 +82,7 @@ class IposPrinterModule : Module() {
         if (s.printerStatus == 1) return@AsyncFunction "no_paper"
         s.printerInit(Quiet())
         s.printRawData(bytes, Quiet())
-        s.printerPerformPrint(60, Quiet())
+        s.printerPerformPrint(FEED_AT_END, Quiet())
         "ok"
       } catch (e: Exception) {
         "error: ${e.message}"
@@ -100,7 +100,7 @@ class IposPrinterModule : Module() {
         for (line in lines) {
           s.printSpecifiedTypeText(line + "\n", FONT, 24, Quiet())
         }
-        s.printerPerformPrint(80, Quiet())
+        s.printerPerformPrint(FEED_AT_END, Quiet())
         "ok"
       } catch (e: Exception) {
         "error: ${e.message}"
@@ -113,5 +113,9 @@ class IposPrinterModule : Module() {
     const val SERVICE_ACTION = "com.iposprinter.iposprinterservice.IPosPrintService"
     const val FONT = "ST"
     const val ALIGN_CENTER = 1
+
+    // Papel que avanza al final del boleto para poder rasgarlo sin cortar el texto.
+    // Son puntos de la impresora: 8 puntos = 1 mm (160 ≈ 20 mm). Subir o bajar a gusto.
+    const val FEED_AT_END = 160
   }
 }
