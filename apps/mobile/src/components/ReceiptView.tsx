@@ -88,20 +88,20 @@ export function ReceiptView({ data, onDone }: { data: ReceiptData; onDone: () =>
       {printed && <Text style={styles.ok}>✓ Impreso</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
 
+      <Pressable style={styles.primary} onPress={onDone}>
+        <Text style={styles.primaryText}>Cobrar otro boleto</Text>
+      </Pressable>
+
       <Pressable
-        style={[styles.primary, printing && styles.disabled]}
+        style={[styles.secondary, printing && styles.disabled]}
         onPress={print}
         disabled={printing || !printer}
       >
         {printing ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color="#0e2a47" />
         ) : (
-          <Text style={styles.primaryText}>{printed ? "Reimprimir" : "Imprimir"}</Text>
+          <Text style={styles.secondaryText}>{printed ? "Reimprimir" : "Imprimir"}</Text>
         )}
-      </Pressable>
-
-      <Pressable style={styles.secondary} onPress={onDone}>
-        <Text style={styles.secondaryText}>Listo, nuevo cobro</Text>
       </Pressable>
 
       <View style={styles.printerBox}>
