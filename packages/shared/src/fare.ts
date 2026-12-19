@@ -69,10 +69,11 @@ export function calculateSegmentPrice(
   }
 
   const raw = Math.round((from - to) * 100) / 100;
-  if (raw <= 0) {
+  if (raw < 0) {
     throw new FareLookupError("El precio de este tramo no está bien configurado.");
   }
-  // Ningún tramo, por corto que sea, cobra menos que la tarifa mínima
+  // Dos paradas con el mismo precio (tramo en L0) o un tramo corto caen en la
+  // tarifa mínima, en vez de dar error: ningún pasaje cobra menos que esto.
   return Math.max(MINIMUM_FARE, raw);
 }
 
