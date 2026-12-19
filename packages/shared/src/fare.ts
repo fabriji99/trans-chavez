@@ -2,6 +2,9 @@ import type { Route, Stop, StopPrice, TripDirection } from "./types";
 
 export class FareLookupError extends Error {}
 
+/** Ningún tramo cobra menos que esto, sin importar lo cerca que estén las paradas. */
+export const MINIMUM_FARE = 15;
+
 export const DIRECTION_LABEL: Record<TripDirection, string> = {
   outbound: "Ida",
   return: "Vuelta",
@@ -65,11 +68,12 @@ export function calculateSegmentPrice(
     );
   }
 
-  const price = Math.round((from - to) * 100) / 100;
-  if (price <= 0) {
+  const raw = Math.round((from - to) * 100) / 100;
+  if (raw <= 0) {
     throw new FareLookupError("El precio de este tramo no está bien configurado.");
   }
-  return price;
+  // Ningún tramo, por corto que sea, cobra menos que la tarifa mínima
+  return Math.max(MINIMUM_FARE, raw);
 }
 
 /** Calcula el total a cobrar dado el precio de tarifa y la cantidad de pasajeros. */
