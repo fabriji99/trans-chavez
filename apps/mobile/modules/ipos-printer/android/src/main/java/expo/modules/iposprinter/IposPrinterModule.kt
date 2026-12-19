@@ -59,21 +59,10 @@ class IposPrinterModule : Module() {
     return service
   }
 
-  /** Callback que espera a que el servicio termine (máx. `waitMs`). */
-  private class Waiter : IPosPrinterCallback.Stub() {
-    val latch = CountDownLatch(1)
-
-    @Volatile
-    var success = true
-
-    override fun onRunResult(isSuccess: Boolean) {
-      success = isSuccess
-      latch.countDown()
-    }
-
+  /** Callback que no espera nada: el servicio imprime en segundo plano. */
+  private class Quiet : IPosPrinterCallback.Stub() {
+    override fun onRunResult(isSuccess: Boolean) {}
     override fun onReturnString(result: String?) {}
-
-    fun await(waitMs: Long) = latch.await(waitMs, TimeUnit.MILLISECONDS)
   }
 
   override fun definition() = ModuleDefinition {
@@ -91,37 +80,27 @@ class IposPrinterModule : Module() {
         val bytes = Base64.decode(base64, Base64.DEFAULT)
         // Estado 1 = sin papel (según el SDK de iPos).
         if (s.printerStatus == 1) return@AsyncFunction "no_paper"
-        val init = Waiter()
-        s.printerInit(init)
-        init.await(2000)
-        val raw = Waiter()
-        s.printRawData(bytes, raw)
-        raw.await(10000)
-        val flush = Waiter()
-        s.printerPerformPrint(60, flush)
-        flush.await(10000)
-        if (raw.success) "ok" else "error: el servicio rechazó los datos"
+        s.printerInit(Quiet())
+        s.printRawData(bytes, Quiet())
+        s.printerPerformPrint(60, Quiet())
+        "ok"
       } catch (e: Exception) {
         "error: ${e.message}"
       }
     }
 
-    // Respaldo: imprime texto plano línea por línea.
-    AsyncFunction("printLines") { lines: List<String> ->
+    // Imprime el boleto con las funciones de texto del propio servicio (rápido y sin
+    // depender de comandos ESC/POS). `title` sale centrado y más grande.
+    AsyncFunction("printReceipt") { title: String, lines: List<String> ->
       val s = connect() ?: return@AsyncFunction "no_service"
       try {
         if (s.printerStatus == 1) return@AsyncFunction "no_paper"
-        val init = Waiter()
-        s.printerInit(init)
-        init.await(2000)
+        s.printerInit(Quiet())
+        s.PrintSpecFormatText(title + "\n", FONT, 32, ALIGN_CENTER, Quiet())
         for (line in lines) {
-          val w = Waiter()
-          s.printText(line + "\n", w)
-          w.await(5000)
+          s.printSpecifiedTypeText(line + "\n", FONT, 24, Quiet())
         }
-        val flush = Waiter()
-        s.printerPerformPrint(100, flush)
-        flush.await(10000)
+        s.printerPerformPrint(80, Quiet())
         "ok"
       } catch (e: Exception) {
         "error: ${e.message}"
@@ -132,5 +111,7 @@ class IposPrinterModule : Module() {
   companion object {
     const val SERVICE_PACKAGE = "com.iposprinter.iposprinterservice"
     const val SERVICE_ACTION = "com.iposprinter.iposprinterservice.IPosPrintService"
+    const val FONT = "ST"
+    const val ALIGN_CENTER = 1
   }
 }

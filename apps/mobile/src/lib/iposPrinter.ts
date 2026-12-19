@@ -11,7 +11,7 @@ import { toBase64 } from "./printer";
 interface IposModule {
   isAvailable(): Promise<boolean>;
   printRaw(base64: string): Promise<string>;
-  printLines(lines: string[]): Promise<string>;
+  printReceipt(title: string, lines: string[]): Promise<string>;
 }
 
 let cached: IposModule | null | undefined;
@@ -49,11 +49,16 @@ function explain(result: string): string {
   return `No se pudo imprimir en la impresora integrada (${result}). Revisa el papel y la tapa.`;
 }
 
-/** Imprime en la impresora integrada con los bytes ESC/POS; si fallan, intenta con texto plano. */
+/**
+ * Imprime en la impresora integrada. Con `lines` usa las funciones de texto del propio servicio
+ * (rápido y compatible); sin ellas envía los bytes ESC/POS tal cual.
+ */
 export async function printBuiltIn(bytes: Uint8Array, lines?: string[]): Promise<void> {
   const m = loadModule();
   if (!m) throw new Error("Este equipo no tiene la impresora integrada.");
-  let result = await m.printRaw(toBase64(bytes));
-  if (result.startsWith("error") && lines) result = await m.printLines(lines);
+  const result =
+    lines && lines.length > 0
+      ? await m.printReceipt(lines[0].trim(), lines.slice(1))
+      : await m.printRaw(toBase64(bytes));
   if (result !== "ok") throw new Error(explain(result));
 }

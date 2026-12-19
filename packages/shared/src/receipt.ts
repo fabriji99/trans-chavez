@@ -125,10 +125,10 @@ function encodeText(text: string): number[] {
 }
 
 /**
- * Prueba de corte automático. Si la impresora no tiene cuchilla el comando se ignora.
- * Poner en false para volver al avance de papel normal.
+ * Corte automático (GS V). El POS Q3P no tiene cuchilla, por eso está apagado.
+ * Poner en true solo con una impresora que tenga cortador.
  */
-const AUTO_CUT = true;
+const AUTO_CUT = false;
 
 /** Bytes ESC/POS listos para enviar a la impresora. */
 export function buildReceiptEscPos(d: ReceiptData, cols = RECEIPT_COLUMNS): Uint8Array {
