@@ -147,7 +147,7 @@ export function StartTripScreen({
       <Text style={styles.sectionLabel}>Bus</Text>
       <View style={styles.chipRow}>
         {buses.map((b) =>
-          chip(b.name ? `${b.plate} · ${b.name}` : b.plate, busId === b.id, () => setBusId(b.id), b.id),
+          chip(b.name ?? b.plate, busId === b.id, () => setBusId(b.id), b.id),
         )}
         {buses.length === 0 && <Text style={styles.hint}>No hay buses registrados.</Text>}
       </View>

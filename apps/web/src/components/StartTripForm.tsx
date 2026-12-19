@@ -67,7 +67,7 @@ export function StartTripForm({
         {buses.map((b) => (
           <Chip
             key={b.id}
-            label={b.name ? `${b.plate} · ${b.name}` : b.plate}
+            label={b.name ?? b.plate}
             active={busId === b.id}
             onClick={() => setBusId(b.id)}
           />
