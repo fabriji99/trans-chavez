@@ -37,7 +37,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "./plugins/withSunmiQueries",
+      "./plugins/withIposQueries",
       [
         "expo-location",
         {

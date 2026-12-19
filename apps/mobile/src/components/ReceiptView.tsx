@@ -11,7 +11,7 @@ import {
   scanPrinters,
 } from "../lib/printer";
 import type { FoundPrinter } from "../lib/printer";
-import { hasBuiltInPrinter } from "../lib/sunmiPrinter";
+import { hasBuiltInPrinter } from "../lib/iposPrinter";
 
 /**
  * Ticket recién cobrado: vista previa, impresión y selección de impresora.

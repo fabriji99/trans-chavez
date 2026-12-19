@@ -1,7 +1,7 @@
 import { BleManager, Device, Characteristic } from "react-native-ble-plx";
 import { PermissionsAndroid, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { hasBuiltInPrinter, printBuiltIn } from "./sunmiPrinter";
+import { hasBuiltInPrinter, printBuiltIn } from "./iposPrinter";
 
 /**
  * Impresora térmica por Bluetooth Low Energy (BLE).
@@ -21,13 +21,17 @@ export interface FoundPrinter {
   name: string;
 }
 
-/** Impresora térmica integrada de los POS SUNMI (P3H, V2, etc.). */
-export const BUILTIN_PRINTER: FoundPrinter = { id: "sunmi-builtin", name: "Impresora integrada (SUNMI)" };
+/** Impresora térmica integrada del POS (Q3P y similares). */
+export const BUILTIN_PRINTER: FoundPrinter = { id: "builtin-printer", name: "Impresora integrada" };
 
-/** Impresora guardada; si no hay y el equipo es un SUNMI, usa la integrada. */
+/** Impresora guardada; si no hay y el equipo tiene impresora integrada, usa esa. */
 export async function getSavedPrinter(): Promise<FoundPrinter | null> {
   const raw = await AsyncStorage.getItem(SAVED_KEY);
-  if (raw) return JSON.parse(raw) as FoundPrinter;
+  if (raw) {
+    const saved = JSON.parse(raw) as FoundPrinter;
+    // id usado en versiones anteriores de la app
+    return saved.id === "sunmi-builtin" ? BUILTIN_PRINTER : saved;
+  }
   return (await hasBuiltInPrinter()) ? BUILTIN_PRINTER : null;
 }
 

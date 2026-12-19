@@ -1,0 +1,18 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.iposprinter'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.iposprinter"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  buildFeatures {
+    aidl true
+  }
+}
