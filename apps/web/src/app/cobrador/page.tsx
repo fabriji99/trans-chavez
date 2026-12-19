@@ -57,8 +57,8 @@ export default async function CobradorHome() {
       <section className="mb-4 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-700 p-4 text-white shadow-lg shadow-blue-600/20">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white/80">Boletos del día</p>
-            <p className="tabular mt-1 font-display text-3xl font-extrabold tracking-tight">{day.tickets}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/80">Pasajeros del día</p>
+            <p className="tabular mt-1 font-display text-3xl font-extrabold tracking-tight">{day.passengers}</p>
           </div>
           <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">
             {finished} {finished === 1 ? "finalizado" : "finalizados"}
@@ -128,7 +128,7 @@ export default async function CobradorHome() {
                   </span>
                 )}
                 <span className="tabular font-semibold text-slate-700">
-                  {s.count} {s.count === 1 ? "boleto" : "boletos"}
+                  {s.count} {s.count === 1 ? "pasajero" : "pasajeros"}
                 </span>
               </div>
             </Link>

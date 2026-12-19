@@ -156,8 +156,8 @@ export function HomeScreen({
         <View style={styles.dayCard}>
           <View style={styles.dayTop}>
             <View>
-              <Text style={styles.dayLabel}>BOLETOS DEL DÍA</Text>
-              <Text style={styles.dayTotal}>{day.tickets}</Text>
+              <Text style={styles.dayLabel}>PASAJEROS DEL DÍA</Text>
+              <Text style={styles.dayTotal}>{day.passengers}</Text>
             </View>
             <Text style={styles.dayPill}>
               {finished} {finished === 1 ? "finalizado" : "finalizados"}
@@ -225,7 +225,7 @@ export function HomeScreen({
                   {isTripOverdue(item.trip) ? ` · más de ${TRIP_OPEN_ALERT_MINUTES} min abierto` : ""}
                 </Text>
                 <Text style={styles.cardStats}>
-                  {item.ticketCount} {item.ticketCount === 1 ? "boleto" : "boletos"}
+                  {item.passengers} {item.passengers === 1 ? "pasajero" : "pasajeros"}
                 </Text>
               </View>
             </Pressable>
