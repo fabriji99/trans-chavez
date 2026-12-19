@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   chipActive: { backgroundColor: "#0f8a7d", borderColor: "#0e2a47" },
   chipText: { fontSize: 13, color: "#334155" },
-  chipTextActive: { color: "#0f8a7d", fontWeight: "700" },
+  chipTextActive: { color: "#ffffff", fontWeight: "700" },
   hint: { fontSize: 13, color: "#8a9bab" },
   input: {
     borderWidth: 1,

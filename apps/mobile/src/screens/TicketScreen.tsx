@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { ensureLocationPermission, getTicketLocation } from "../lib/location";
+import { getTicketLocation, startLocationTracking, stopLocationTracking } from "../lib/location";
 import {
   addLocalTicket,
   finishLocalTrip,
@@ -60,7 +60,8 @@ export function TicketScreen({
 
   // Pide el permiso de ubicación al abrir la pantalla, para que el primer boleto no se retrase
   useEffect(() => {
-    void ensureLocationPermission();
+    void startLocationTracking();
+    return () => stopLocationTracking();
   }, []);
 
   useEffect(() => {

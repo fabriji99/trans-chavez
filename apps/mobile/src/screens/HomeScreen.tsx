@@ -156,8 +156,8 @@ export function HomeScreen({
         <View style={styles.dayCard}>
           <View style={styles.dayTop}>
             <View>
-              <Text style={styles.dayLabel}>TOTAL DEL DÍA</Text>
-              <Text style={styles.dayTotal}>L {day.total.toFixed(2)}</Text>
+              <Text style={styles.dayLabel}>BOLETOS DEL DÍA</Text>
+              <Text style={styles.dayTotal}>{day.tickets}</Text>
             </View>
             <Text style={styles.dayPill}>
               {finished} {finished === 1 ? "finalizado" : "finalizados"}
@@ -165,10 +165,7 @@ export function HomeScreen({
             </Text>
           </View>
           <View style={styles.dayStats}>
-            {[
-              ["Viajes", rows.length],
-              ["Boletos", day.tickets],
-            ].map(([label, value]) => (
+            {[["Viajes", rows.length]].map(([label, value]) => (
               <View key={label} style={styles.dayStat}>
                 <Text style={styles.dayStatLabel}>{label}</Text>
                 <Text style={styles.dayStatValue}>{value}</Text>
@@ -228,7 +225,7 @@ export function HomeScreen({
                   {isTripOverdue(item.trip) ? ` · más de ${TRIP_OPEN_ALERT_MINUTES} min abierto` : ""}
                 </Text>
                 <Text style={styles.cardStats}>
-                  {item.ticketCount} {item.ticketCount === 1 ? "boleto" : "boletos"} · L {item.total.toFixed(2)}
+                  {item.ticketCount} {item.ticketCount === 1 ? "boleto" : "boletos"}
                 </Text>
               </View>
             </Pressable>

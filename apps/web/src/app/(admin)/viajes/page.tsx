@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { directionLabel, isTripOverdue, minutesOpen, TRIP_OPEN_ALERT_MINUTES } from "@trans-chavez/shared";
+import {
+  directionLabel,
+  formatDuration,
+  isTripLong,
+  isTripOverdue,
+  minutesOpen,
+  tripDurationMinutes,
+  TRIP_OPEN_ALERT_MINUTES,
+} from "@trans-chavez/shared";
 import type { Route, Bus, Driver, Profile, Ticket, Trip, TripStatus } from "@trans-chavez/shared";
 
 const STATUS_LABEL: Record<TripStatus, string> = {
@@ -186,6 +194,8 @@ export default async function ViajesPage({
           <thead>
             <tr className="border-b border-slate-200 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <th className="py-2">Salida</th>
+              <th className="py-2">Cierre</th>
+              <th className="py-2">Duración</th>
               <th className="py-2">Ruta y sentido</th>
               <th className="py-2">Bus</th>
               <th className="py-2">Cobrador</th>
@@ -199,10 +209,20 @@ export default async function ViajesPage({
           <tbody>
             {trips.map((trip) => {
               const route = routeById.get(trip.route_id);
+              const minutes = tripDurationMinutes(trip);
+              const long = isTripLong(trip);
               return (
-                <tr key={trip.id} className="border-b border-slate-100">
+                <tr key={trip.id} className={`border-b border-slate-100 ${long ? "bg-red-50" : ""}`}>
                   <td className="py-2 text-slate-900">
                     {new Date(trip.departure_at).toLocaleString("es-HN", { timeZone: TZ })}
+                  </td>
+                  <td className="py-2 text-slate-600">
+                    {trip.ended_at
+                      ? new Date(trip.ended_at).toLocaleTimeString("es-HN", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })
+                      : "—"}
+                  </td>
+                  <td className={`py-2 ${long ? "font-bold text-red-700" : "text-slate-600"}`}>
+                    {minutes !== null ? formatDuration(minutes) : "—"}
                   </td>
                   <td className="py-2 text-slate-600">
                     {route ? directionLabel(route, trip.direction) : "—"}
@@ -235,6 +255,11 @@ export default async function ViajesPage({
                         Abierto {minutesOpen(trip)} min (más de {TRIP_OPEN_ALERT_MINUTES})
                       </span>
                     )}
+                    {long && trip.status === "completed" && (
+                      <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                        Duró más de {TRIP_OPEN_ALERT_MINUTES} min
+                      </span>
+                    )}
                   </td>
                   <td className="py-2 text-right">
                     <Link
@@ -249,7 +274,7 @@ export default async function ViajesPage({
             })}
             {trips.length === 0 && (
               <tr>
-                <td colSpan={9} className="py-4 text-center text-slate-400">
+                <td colSpan={11} className="py-4 text-center text-slate-400">
                   {hasFilters
                     ? "No hay viajes que coincidan con los filtros."
                     : "Aún no hay viajes."}

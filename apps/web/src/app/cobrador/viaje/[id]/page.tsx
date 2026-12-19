@@ -13,7 +13,6 @@ import {
 import type { Route, Stop, StopPrice, Ticket, Trip } from "@trans-chavez/shared";
 
 const TZ = "America/Tegucigalpa";
-const money = (n: number) => `L ${n.toFixed(2)}`;
 
 export default async function ViajePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -40,7 +39,6 @@ export default async function ViajePage({ params }: { params: Promise<{ id: stri
   const stopPrices = (priceData as StopPrice[] | null) ?? [];
 
   const stopName = new Map(stops.map((s) => [s.id, s.name]));
-  const total = tickets.reduce((n, t) => n + t.fare_amount * t.passenger_count, 0);
   const passengers = tickets.reduce((n, t) => n + t.passenger_count, 0);
   const inProgress = trip.status === "in_progress";
 
@@ -81,11 +79,8 @@ export default async function ViajePage({ params }: { params: Promise<{ id: stri
         />
       )}
 
-      <div className="mt-8 grid grid-cols-2 gap-2">
-        {[
-          { label: "Boletos", value: String(passengers) },
-          { label: "Cobrado", value: money(total) },
-        ].map((s) => (
+      <div className="mt-8 grid grid-cols-1 gap-2">
+        {[{ label: "Boletos", value: String(passengers) }].map((s) => (
           <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-xs">
             <p className="text-[11px] font-semibold text-slate-500">{s.label}</p>
             <p className="tabular mt-1 font-display text-base font-extrabold text-slate-900">{s.value}</p>
@@ -100,7 +95,6 @@ export default async function ViajePage({ params }: { params: Promise<{ id: stri
           <div key={t.id} className="rounded-2xl border border-slate-200 bg-white p-3 text-sm shadow-xs">
             <div className="flex justify-between">
               <span className="font-mono text-xs font-bold text-slate-900">{t.ticket_number ?? "—"}</span>
-              <span className="tabular font-display font-bold text-slate-900">{money(t.fare_amount * t.passenger_count)}</span>
             </div>
             <p className="mt-0.5 text-slate-500">
               {stopName.get(t.boarding_stop_id) ?? "—"} → {stopName.get(t.alighting_stop_id) ?? "—"} ·{" "}

@@ -4,12 +4,15 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TicketsMap, type MapPoint } from "@/components/TicketsMap";
 import {
   directionLabel,
+  formatDuration,
   hondurasDay,
+  isTripLong,
   isTripOverdue,
   minutesOpen,
   missingSeqs,
   ticketPrefix,
   ticketSeq,
+  tripDurationMinutes,
   TRIP_OPEN_ALERT_MINUTES,
 } from "@trans-chavez/shared";
 import type { Bus, Driver, Profile, Route, Stop, Ticket, Trip } from "@trans-chavez/shared";
@@ -78,6 +81,8 @@ export default async function ViajeDetallePage({
     missing = missingSeqs(seqs);
   }
 
+  const durationMin = tripDurationMinutes(trip);
+  const long = isTripLong(trip);
   const passengers = tickets.reduce((n, t) => n + t.passenger_count, 0);
   const total = tickets.reduce((n, t) => n + t.fare_amount * t.passenger_count, 0);
 
@@ -112,6 +117,11 @@ export default async function ViajeDetallePage({
           {trip.synced_at ? ` · Sincronizado ${fmt(trip.synced_at)}` : " · Sin hora de sincronización"}
           {syncDelay !== null && syncDelay > 0 ? ` (${syncDelay} min después de finalizar)` : ""}
         </p>
+        {long && trip.status === "completed" && durationMin !== null && (
+          <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
+            Este viaje duró {formatDuration(durationMin)} (más de {TRIP_OPEN_ALERT_MINUTES} min).
+          </p>
+        )}
         {isTripOverdue(trip) && (
           <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
             Este viaje lleva {minutesOpen(trip)} min abierto (límite {TRIP_OPEN_ALERT_MINUTES} min).
@@ -127,14 +137,29 @@ export default async function ViajeDetallePage({
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-2 sm:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
         {[
-          { label: "Boletos (pasajeros)", value: String(passengers) },
-          { label: "Total cobrado", value: money(total) },
+          { label: "Boletos (pasajeros)", value: String(passengers), alert: false },
+          { label: "Total cobrado", value: money(total), alert: false },
+          {
+            label: "Cierre",
+            value: trip.ended_at
+              ? new Date(trip.ended_at).toLocaleTimeString("es-HN", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })
+              : "En curso",
+            alert: false,
+          },
+          {
+            label: "Duración",
+            value: durationMin !== null ? formatDuration(durationMin) : "—",
+            alert: long,
+          },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white shadow-xs p-3 sm:p-4">
-            <p className="text-xs text-slate-500">{stat.label}</p>
-            <p className="mt-1 text-base font-semibold text-slate-900 sm:text-xl">{stat.value}</p>
+          <div
+            key={stat.label}
+            className={`rounded-2xl border shadow-xs p-3 sm:p-4 ${stat.alert ? "border-red-200 bg-red-50" : "border-slate-200 bg-white"}`}
+          >
+            <p className={`text-xs ${stat.alert ? "text-red-600" : "text-slate-500"}`}>{stat.label}</p>
+            <p className={`mt-1 text-base font-semibold sm:text-xl ${stat.alert ? "text-red-700" : "text-slate-900"}`}>{stat.value}</p>
           </div>
         ))}
       </div>
